@@ -92,7 +92,7 @@ body.low main .card{display:none}body.low main .hero,body.low main #energyCard,b
 <section class="card"><h2>🎬 روری اوهاما</h2><div id="videosBox"></div></section>
 <section class="card extra"><h2 id="calTitle">🗓️ تقویم</h2><div class="cal" id="calendar"></div><div id="weeklyReport" style="margin-top:12px"></div></section>
 <section class="card extra"><h2>💾 پشتیبان</h2>
-<button onclick="exportData()">⬇️ خروجی</button> <label style="display:inline-block;border-radius:999px;padding:8px 16px;background:#fce7f3;color:#831843;cursor:pointer">⬆️ وارد کردن<input id="importFile" type="file" accept=".json" style="display:none" onchange="importData(this)"></label></section>
+<button onclick="exportData()">⬇️ خروجی</button> <button class="bad" onclick="factoryReset()">🧹 شروع از صفر</button> <label style="display:inline-block;border-radius:999px;padding:8px 16px;background:#fce7f3;color:#831843;cursor:pointer">⬆️ وارد کردن<input id="importFile" type="file" accept=".json" style="display:none" onchange="importData(this)"></label></section>
 </main><div id="toast"></div><footer>🌸 قدم کوچیک، برد بزرگ</footer>
 <script>
 const KEY='ruriLifeSystemV1';const tehranKey=(date=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);const today=()=>tehranKey();const keyOffset=n=>{let [y,m,d]=today().split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n,12)).toISOString().slice(0,10)};
@@ -142,7 +142,7 @@ function delRecurring(id,ev){animateDel(ev,()=>{S.recurring=S.recurring.filter(x
 function applyRecurring(){let t=today(),changed=false;S.recurring.forEach(r=>{let due=r.freq==='daily'?r.lastAdded!==t:(!r.lastAdded||(new Date(t)-new Date(r.lastAdded))/864e5>=7);if(due){S.tasks.push({id:Date.now()+Math.random(),text:'🔁 '+r.text,board:'admin',done:false,date:t});r.lastAdded=t;changed=true}});if(changed)save()}
 function saveGoal(){S.goal90={text:$('goal90').value,weekly:$('goalWeekly').value,daily:$('goalDaily').value,start:S.goal90.start||today()};save();renderGoal()}
 function checkGuard(){let g=S.guardHour,show=false;if(g){let cur=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tehran',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());show=cur>=g}$('guardMsg').style.display=show?'block':'none';if(show)$('guardMsg').textContent='⏰ بسه دیگه! 🌙'}
-function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='ruri-life-backup.json';a.click()}
+function factoryReset(){if(!confirm('همه‌چیز پاک بشه و از صفر شروع کنی؟ تیک‌ها، امتیاز، زنجیره، کارها، بردها، عادت‌ها و پروژه‌ها به حالت اول برمی‌گردن.'))return;if(!confirm('مطمئنی؟ این کار برگشت نداره.'))return;localStorage.removeItem(KEY);localStorage.removeItem('ruriLifeSystemTheme');location.reload()}function exportData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,2)],{type:'application/json'}));a.download='ruri-life-backup.json';a.click()}
 function importData(inp){let f=inp.files[0];if(!f)return;f.text().then(txt=>{try{S=Object.assign(S,JSON.parse(txt));save();render();alert('✅')}catch(e){alert('❌')}})}
 let deferredInstall;addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;$('installBtn').style.display='inline-block'});
 function installApp(){if(deferredInstall)deferredInstall.prompt()}
