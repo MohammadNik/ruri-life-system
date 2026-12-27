@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>سیستم زندگی روری 🌸</title>
-<style>
-*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#fff7ed,#fdf2f8 45%,#eef2ff);color:#312e41;line-height:1.9}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;700;900&display=swap" rel="stylesheet"><script>document.documentElement.dataset.theme=localStorage.getItem('ruriLifeSystemTheme')||'dark';</script><style>
+*{box-sizing:border-box;font-family:'Vazirmatn',Tahoma,Arial,sans-serif}input,button,textarea,select{font-family:'Vazirmatn',Tahoma,Arial,sans-serif}body{margin:0;font-family:'Vazirmatn',Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#fff7ed,#fdf2f8 45%,#eef2ff);color:#312e41;line-height:1.9}
 header{padding:28px 18px 10px;text-align:center}h1{margin:0;font-size:clamp(28px,6vw,48px)}header p{color:#6b7280}
 main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:18px}
 .card{background:#ffffffd9;border:1px solid #f5d0fe;border-radius:22px;padding:20px;box-shadow:0 10px 30px #a855f71a}
@@ -22,12 +22,12 @@ input,textarea,select{font:inherit;width:100%;padding:10px 13px;border:1.5px sol
 body.low{background:linear-gradient(160deg,#ecfdf5,#f0fdfa)}body.low .extra{opacity:.45}
 #lowMsg{display:none;background:#d1fae5;border-radius:14px;padding:10px}body.low #lowMsg{display:block}
 a{color:#7c3aed}label{display:block}.check{width:auto}
-footer{text-align:center;color:#6b7280;padding:25px}
+footer{text-align:center;color:#6b7280;padding:25px}#soundBtn{position:fixed;top:10px;left:10px;z-index:99;font-size:12px;line-height:1;padding:5px 8px;opacity:.8;box-shadow:0 2px 10px #0003}#themeBtn{font-size:14px}html[data-theme='dark'] body{background:linear-gradient(160deg,#0f0a1f,#1a1033 45%,#0b1226);color:#f3efff}html[data-theme='dark'] .card{background:#1e1836e6;border-color:#4c1d95;box-shadow:0 10px 30px #0008}html[data-theme='dark'] .board{background:#17112b;border-color:#6d28d9}html[data-theme='dark'] .item{background:#2a2148;color:#f3efff}html[data-theme='dark'] input,html[data-theme='dark'] textarea,html[data-theme='dark'] select{background:#17112b;color:#fff;border-color:#5b21b6}html[data-theme='dark'] .hint,html[data-theme='dark'] header p,html[data-theme='dark'] footer{color:#c4b5fd}html[data-theme='dark'] button.alt{background:#3b2a63;color:#ede9fe}html[data-theme='dark'] a{color:#c4b5fd}html[data-theme='dark'] .progress{background:#2a2148}html[data-theme='dark'] body.low{background:linear-gradient(160deg,#052e22,#0f0a1f)}html[data-theme='dark'] #lowMsg{background:#064e3b;color:#d1fae5}
 </style>
 </head>
 <body>
 <header><h1>🌸 سیستم زندگی روری</h1><p>نه با زور و دیسیپلین؛ با ترفند، انرژی امروزت و قدم‌های کوچولو.</p>
-<button id="soundBtn" onclick="toggleSound()"></button></header>
+<button id="soundBtn" title="صدا" aria-label="صدا" onclick="toggleSound()"></button><button id="themeBtn" onclick="toggleTheme()"></button></header>
 <main>
 <section class="card"><h2>۱) امروز انرژیت چقدره؟ 🔋</h2><p class="hint">اول انرژی، بعد برنامه. مغزت رو گول بزن، باهاش نجنگ.</p>
 <div class="row"><button data-energy="کم" onclick="setEnergy('کم')">🪫 کمه</button><button data-energy="متوسط" onclick="setEnergy('متوسط')">😐 متوسطه</button><button data-energy="زیاد" onclick="setEnergy('زیاد')">🚀 زیاده</button></div>
@@ -86,7 +86,7 @@ let AC;function beep(f,t,d){if(!S.sound)return;AC=AC||new(window.AudioContext||w
 function clickS(){beep(660,0,.08)}function doneS(){beep(660,0,.12);beep(880,.12,.18)}function timerS(){[0,.25,.5].forEach(t=>beep(1046,t,.2))}
 function save(){localStorage.setItem(KEY,JSON.stringify(S))}
 function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function toggleSound(){S.sound=!S.sound;save();render();if(S.sound)clickS()}
+function toggleTheme(){let t=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=t;localStorage.setItem('ruriLifeSystemTheme',t);render();clickS()}function toggleSound(){S.sound=!S.sound;save();render();if(S.sound)clickS()}
 function setEnergy(e){S.energy=e;if(e==='کم')S.low=true;save();clickS();render()}
 function setLow(v){S.low=v;save();clickS();render()}
 function addDump(){let v=dumpInput.value.trim();if(!v)return;S.dump.push({id:Date.now(),text:v});dumpInput.value='';save();clickS();render()}
@@ -107,7 +107,7 @@ function startTimer(){if(intv)return;clickS();intv=setInterval(()=>{secs--;showT
 function pauseTimer(){clearInterval(intv);intv=null}
 function renderProgress(){let all=S.tasks.length+S.habits.length+(S.win?1:0),done=S.tasks.filter(t=>t.done).length+S.habits.filter(h=>h.done).length+(S.win&&S.winDone?1:0);bar.style.width=(all?done/all*100:0)+'%';progressText.textContent=all?done+' از '+all+' انجام شده. هر قدم کوچیک حسابه! 🎉':'هنوز چیزی ثبت نکردی؛ از خالی‌کردن مغز شروع کن.'}
 function render(){
- soundBtn.textContent=S.sound?'🔊 صدا روشنه':'🔇 صدا خاموشه';
+ soundBtn.textContent=S.sound?'🔊':'🔇';themeBtn.textContent=document.documentElement.dataset.theme==='dark'?'☀️ روشن':'🌙 تاریک';
  document.body.classList.toggle('low',S.low);low.checked=S.low;
  document.querySelectorAll('[data-energy]').forEach(b=>b.classList.toggle('sel',b.dataset.energy===S.energy));
  energyText.textContent=S.energy?'انرژی امروز: '+S.energy+(S.low?' — حالت کم‌انرژی فعاله 🌿':''):'';
