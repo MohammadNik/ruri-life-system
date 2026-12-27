@@ -96,8 +96,8 @@ body.low main .card{display:none}body.low main .hero,body.low main #energyCard,b
 </main><div id="toast"></div><footer>🌸 قدم کوچیک، برد بزرگ</footer>
 <script>
 const KEY='ruriLifeSystemV1';const tehranKey=(date=new Date())=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(date);const today=()=>tehranKey();const keyOffset=n=>{let [y,m,d]=today().split('-').map(Number);return new Date(Date.UTC(y,m-1,d+n,12)).toISOString().slice(0,10)};
-const shamsi=d=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(typeof d==='string'?new Date(d+'T08:30:00Z'):d);
-const shamsiShort=d=>new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',day:'numeric',month:'long',year:'numeric'}).format(typeof d==='string'?new Date(d+'T08:30:00Z'):d);
+const faParts=d=>Object.fromEntries(new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',weekday:'long',day:'numeric',month:'long',year:'numeric'}).formatToParts(typeof d==='string'?new Date(d+'T08:30:00Z'):d).map(p=>[p.type,p.value]));const shamsi=d=>{let p=faParts(d);return p.weekday+' '+p.day+' '+p.month+' '+p.year};
+const shamsiShort=d=>{let p=faParts(d);return p.day+' '+p.month+' '+p.year};
 let S=JSON.parse(localStorage.getItem(KEY)||'{}');
 S=Object.assign({sound:true,energy:'',low:false,dump:[],tasks:[],win:'',winStep:'',winDone:false,wins:[],habits:[],review:{},reviewNote:'',weekly:{},watched:{},projects:[],points:0,totalDone:0,reward:'',recurring:[],guardHour:'',moodLog:{},goal90:{text:'',weekly:'',daily:'',start:''},lifeAreas:{'سلامتی':5,'کار':5,'پول':5,'رابطه‌ها':5,'رشد شخصی':5,'تفریح':5},history:{},streak:{last:'',count:0,forgiven:''},reviewQ:{q1:'',q2:'',q3:''},mergedAreas:false},S);
 if(!S.wins.length&&S.win)S.wins=[{id:1,text:S.win,step:S.winStep||'',done:!!S.winDone}];
@@ -172,7 +172,7 @@ $('lightTasks').innerHTML=S.tasks.filter(t=>!t.done).slice(0,3).map(t=>'<div cla
 function renderProjects(){$('projects').innerHTML=S.projects.map(p=>'<div class="item" style="display:block"><div class="row"><b style="flex:1">'+esc(p.name)+'</b><button class="small bad" onclick="delProject(\''+p.id+'\',event)">×</button></div><div class="cyl"><i id="cyl'+p.id+'" style="width:'+p.pct+'%;background-color:'+p.color+'"></i><span id="cylLab'+p.id+'">'+p.pct+'٪</span></div><input id="projRng'+p.id+'" type="range" min="0" max="100" value="'+p.pct+'" oninput="updateProject(\''+p.id+'\',this.value)"></div>').join('')||'<p>—</p>'}
 function renderGoal(){let g=S.goal90;if(document.activeElement!==$('goal90'))$('goal90').value=g.text||'';if(document.activeElement!==$('goalWeekly'))$('goalWeekly').value=g.weekly||'';if(document.activeElement!==$('goalDaily'))$('goalDaily').value=g.daily||'';$('goalInfo').textContent=g.text&&g.start?shamsiShort(g.start):''}
 function renderCalendar(){let fmt=new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',year:'numeric',month:'numeric',day:'numeric'}),parts=d=>Object.fromEntries(fmt.formatToParts(d).map(p=>[p.type,p.value]));
-let now=new Date(today()+'T08:30:00Z'),cur=parts(now);$('calTitle').textContent='🗓️ '+new Intl.DateTimeFormat('fa-IR-u-ca-persian',{timeZone:'Asia/Tehran',month:'long',year:'numeric'}).format(now);
+let now=new Date(today()+'T08:30:00Z'),cur=parts(now);{let p=faParts(now);$('calTitle').textContent='🗓️ '+p.month+' '+p.year}
 let days=[];for(let i=-45;i<=45;i++){let d=new Date(keyOffset(i)+'T08:30:00Z');let p=parts(d);if(p.year===cur.year&&p.month===cur.month)days.push({d,day:p.day})}
 days.sort((a,b)=>a.d-b.d);
 $('calendar').innerHTML=days.map(({d,day})=>{let key=d.toISOString().slice(0,10),h=S.history[key],cls='',mark='';if(h&&h.total){let p=h.done/h.total;cls=p>=.8?'g':p>=.4?'y':'r';if(p>=.8)mark=' ⭐'}return '<div class="'+cls+(key===today()?' today':'')+'">'+day+mark+'</div>'}).join('');
