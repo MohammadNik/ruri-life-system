@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>سیستم زندگی روری 🌸</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Tahoma,Arial,sans-serif;background:linear-gradient(160deg,#fff7ed,#fdf2f8 45%,#eef2ff);color:#312e41;line-height:1.9}
+header{padding:28px 18px 10px;text-align:center}h1{margin:0;font-size:clamp(28px,6vw,48px)}header p{color:#6b7280}
+main{max-width:1050px;margin:auto;padding:14px;display:grid;gap:18px}
+.card{background:#ffffffd9;border:1px solid #f5d0fe;border-radius:22px;padding:20px;box-shadow:0 10px 30px #a855f71a}
+h2{margin:0 0 8px}.hint{color:#6b7280;font-size:14px}
+button{font:inherit;border:0;border-radius:999px;padding:8px 16px;background:#8b5cf6;color:#fff;cursor:pointer;margin:3px}button:hover{filter:brightness(1.08)}
+button.alt{background:#fce7f3;color:#831843}button.good{background:#10b981}button.bad{background:#f43f5e}button.sel{background:#f59e0b;color:#451a03}
+input,textarea,select{font:inherit;width:100%;padding:10px 13px;border:1.5px solid #ddd6fe;border-radius:14px;background:#fff;margin:5px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row button{flex:0 0 auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.board{background:#faf5ff;border:1.5px dashed #c4b5fd;border-radius:18px;padding:14px;min-height:150px}
+.item{display:flex;gap:7px;align-items:center;background:#fff;border-radius:13px;padding:7px 10px;margin:7px 0;box-shadow:0 2px 8px #0000000d}.item span{flex:1}.done span{text-decoration:line-through;opacity:.55}
+.small{padding:2px 10px;font-size:13px}.timer{font-size:44px;font-weight:bold;text-align:center;direction:ltr}
+.progress{height:14px;background:#ede9fe;border-radius:99px;overflow:hidden}.progress i{display:block;height:100%;background:linear-gradient(90deg,#f472b6,#8b5cf6);transition:.4s}
+body.low{background:linear-gradient(160deg,#ecfdf5,#f0fdfa)}body.low .extra{opacity:.45}
+#lowMsg{display:none;background:#d1fae5;border-radius:14px;padding:10px}body.low #lowMsg{display:block}
+a{color:#7c3aed}label{display:block}.check{width:auto}
+footer{text-align:center;color:#6b7280;padding:25px}
+</style>
+</head>
+<body>
+<header><h1>🌸 سیستم زندگی روری</h1><p>نه با زور و دیسیپلین؛ با ترفند، انرژی امروزت و قدم‌های کوچولو.</p>
+<button id="soundBtn" onclick="toggleSound()"></button></header>
+<main>
+<section class="card"><h2>۱) امروز انرژیت چقدره؟ 🔋</h2><p class="hint">اول انرژی، بعد برنامه. مغزت رو گول بزن، باهاش نجنگ.</p>
+<div class="row"><button data-energy="کم" onclick="setEnergy('کم')">🪫 کمه</button><button data-energy="متوسط" onclick="setEnergy('متوسط')">😐 متوسطه</button><button data-energy="زیاد" onclick="setEnergy('زیاد')">🚀 زیاده</button></div>
+<p id="energyText"></p><label><input class="check" type="checkbox" id="low" onchange="setLow(this.checked)"> حالت کم‌انرژی روشن بشه</label>
+<div id="lowMsg">🌿 امروز فقط برنده‌ی امروز و قدم ۱۰ دقیقه‌ایش مهمه. بقیه رو بی‌خیال؛ استراحت هم جزو سیستمه.</div></section>
+
+<section class="card"><h2>۲) خالی‌کردن مغز 🧠💨</h2><p class="hint">هرچی تو سرته بریز بیرون، بدون قضاوت و مرتب‌کردن. تایمر رو بزن و فقط بنویس.</p>
+<div class="timer" id="timer">05:00</div><div style="text-align:center">
+<button onclick="setTimer(5)">۵ دقیقه</button><button onclick="setTimer(10)">۱۰ دقیقه</button><button onclick="setTimer(25)">۲۵ دقیقه</button>
+<button class="good" onclick="startTimer()">▶ شروع</button><button class="alt" onclick="pauseTimer()">⏸ مکث</button></div>
+<div class="row"><input id="dumpInput" placeholder="یه فکر، کار، نگرانی…" onkeydown="if(event.key==='Enter')addDump()"><button onclick="addDump()">بریزش بیرون ➕</button></div>
+<div id="dumpList"></div></section>
+
+<section class="card extra"><h2>۳) مرتب‌کردن با یه سؤال جادویی ✨</h2>
+<p>برای هر مورد از خودت بپرس: <b>«اگه بذارمش برای فردا چی می‌شه؟»</b> اگه هیچی نمی‌شه، فردا. اگه واقعاً بد می‌شه، امروز و توی برد مناسبش.</p>
+<div id="sortList"></div></section>
+
+<section class="card"><h2>۴) برنده‌ی امروز 🏆</h2><p class="hint">فقط یه برد. نه ده تا! و قدم اولش فقط ۱۰ دقیقه‌ست؛ شروع‌کردن رو آسون کن.</p>
+<input id="win" placeholder="برنده‌ی امروز چیه؟" oninput="saveWin()">
+<input id="winStep" placeholder="قدم اول ۱۰ دقیقه‌ای: دقیقاً چی کار می‌کنم؟" oninput="saveWin()">
+<button class="good" id="winBtn" onclick="toggleWin()"></button></section>
+
+<section class="card extra"><h2>۵) بردهای اسپرینت 🏃‍♀️</h2><p class="hint">کارها رو بر اساس نوعشون جدا کن و توی اسپرینت‌های کوتاه انجام بده، نه با تایم‌بلاک خشک.</p>
+<div class="row"><input id="taskInput" placeholder="کار جدید…" onkeydown="if(event.key==='Enter')addTask()">
+<select id="taskBoard"><option value="urgent">🔥 فوری</option><option value="deadline">⏰ ددلاین‌ها</option><option value="admin">🗂 اداری</option><option value="creative">🎨 خلاقانه</option></select>
+<button onclick="addTask()">اضافه کن</button></div><div class="grid" id="boards"></div></section>
+
+<section class="card extra"><h2>۶) عادت‌ها؛ حداکثر سه تا 🌱</h2><p class="hint">بیشتر از سه تا یعنی مغزت قاطی می‌کنه. کوچیک و چسبیده به یه عادت قبلی.</p>
+<div class="row"><input id="habitInput" placeholder="عادت کوچولو…" onkeydown="if(event.key==='Enter')addHabit()"><button onclick="addHabit()">اضافه کن</button></div>
+<p id="habitMsg" class="hint"></p><div id="habits"></div></section>
+
+<section class="card"><h2>۷) مرور شبانه 🌙</h2><p class="hint">بدون سرزنش: چی شد؟ تیک ✅ یا ضربدر ❌. فقط اطلاعاته، نه قضاوت.</p><div id="review"></div>
+<textarea id="reviewNote" placeholder="امروز چی یاد گرفتم؟ فردا رو چطور آسون‌تر کنم؟" oninput="S.reviewNote=this.value;save()"></textarea></section>
+
+<section class="card extra"><h2>۸) ریست هفتگی 🔄</h2><div id="weekly"></div>
+<button class="alt" onclick="weeklyReset()">هفته‌ی جدید رو شروع کن</button></section>
+
+<section class="card"><h2>۹) لیست تماشا از روری اوهاما 🎬</h2><p class="hint">به همین ترتیب ببین؛ پنجمی اختیاریه.</p><div id="videos"></div></section>
+
+<section class="card"><h2>پیشرفت امروز 📈</h2><div class="progress"><i id="bar"></i></div><p id="progressText"></p>
+<p class="hint">همه‌ی اطلاعاتت فقط روی همین دستگاه و توی localStorage ذخیره می‌شه.</p></section>
+</main><footer>ساخته‌شده با روش روری اوهاما 🌸 قدم کوچیک، برد بزرگ.</footer>
+<script>
+const KEY='ruriLifeSystemV1';
+let S=JSON.parse(localStorage.getItem(KEY)||'{}');
+S=Object.assign({sound:true,energy:'',low:false,dump:[],tasks:[],win:'',winStep:'',winDone:false,habits:[],review:{},reviewNote:'',weekly:{},watched:{}},S);
+const boards={urgent:'🔥 فوری',deadline:'⏰ ددلاین‌ها',admin:'🗂 اداری',creative:'🎨 خلاقانه'};
+const videos=[
+['How to Get So Much Done with ADHD That It Feels Illegal','https://www.youtube.com/watch?v=V5LSbjqb958',''],
+['Why Time Blocking Doesn\'t Work For ADHD & What To Do Instead','https://www.youtube.com/watch?v=WW8M9SbMTeE',''],
+['How to actually stick to your plans with ADHD (it\'s not discipline)','https://www.youtube.com/watch?v=U6O95TeUPZw',''],
+['How I Trick My ADHD Brain to Do Stuff I Don\'t Want to Do (It\'s Not Discipline)','https://www.youtube.com/watch?v=NOjCGhB-vkQ',''],
+['How To Trick Your ADHD Brain to Become Immune to Distraction','https://www.youtube.com/watch?v=ELywNcFAyuI',' (اختیاری)']];
+const weeklyItems=['مغزت رو کامل خالی کن','کارهای مونده رو با سؤال فردا دوباره مرتب کن','بردهای هفته رو مرور کن و به خودت آفرین بگو','سه عادتت رو نگه دار یا کوچیک‌ترشون کن','برنده‌ی فردا و قدم ۱۰ دقیقه‌ایش رو انتخاب کن'];
+let AC;function beep(f,t,d){if(!S.sound)return;AC=AC||new(window.AudioContext||window.webkitAudioContext)();let o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.12,AC.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+t+d);o.connect(g).connect(AC.destination);o.start(AC.currentTime+t);o.stop(AC.currentTime+t+d)}
+function clickS(){beep(660,0,.08)}function doneS(){beep(660,0,.12);beep(880,.12,.18)}function timerS(){[0,.25,.5].forEach(t=>beep(1046,t,.2))}
+function save(){localStorage.setItem(KEY,JSON.stringify(S))}
+function esc(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function toggleSound(){S.sound=!S.sound;save();render();if(S.sound)clickS()}
+function setEnergy(e){S.energy=e;if(e==='کم')S.low=true;save();clickS();render()}
+function setLow(v){S.low=v;save();clickS();render()}
+function addDump(){let v=dumpInput.value.trim();if(!v)return;S.dump.push({id:Date.now(),text:v});dumpInput.value='';save();clickS();render()}
+function sortDump(id,where){let i=S.dump.findIndex(x=>x.id===id),d=S.dump[i];S.dump.splice(i,1);if(where!=='delete')S.tasks.push({id:Date.now(),text:d.text+(where==='tomorrow'?' (فردا)':''),board:where==='tomorrow'?'admin':'urgent',done:false});save();doneS();render()}
+function addTask(){let v=taskInput.value.trim();if(!v)return;S.tasks.push({id:Date.now(),text:v,board:taskBoard.value,done:false});taskInput.value='';save();clickS();render()}
+function toggleTask(id){let t=S.tasks.find(x=>x.id===id);t.done=!t.done;save();t.done?doneS():clickS();render()}
+function delTask(id){S.tasks=S.tasks.filter(x=>x.id!==id);save();clickS();render()}
+function saveWin(){S.win=win.value;S.winStep=winStep.value;save();renderProgress()}
+function toggleWin(){S.winDone=!S.winDone;save();S.winDone?doneS():clickS();render()}
+function addHabit(){let v=habitInput.value.trim();if(!v)return;if(S.habits.length>=3){habitMsg.textContent='⛔ سقف سه تا پره! اول یکی رو حذف کن.';return}S.habits.push({id:Date.now(),text:v,done:false});habitInput.value='';save();clickS();render()}
+function toggleHabit(id){let h=S.habits.find(x=>x.id===id);h.done=!h.done;save();h.done?doneS():clickS();render()}
+function delHabit(id){S.habits=S.habits.filter(x=>x.id!==id);save();render()}
+function setReview(k,v){S.review[k]=v;save();v==='tick'?doneS():clickS();render()}
+function weeklyReset(){if(!confirm('هفته‌ی جدید شروع بشه؟ تیک‌ها و مرور پاک می‌شن.'))return;S.tasks.forEach(t=>t.done=false);S.habits.forEach(h=>h.done=false);S.review={};S.weekly={};S.winDone=false;save();doneS();render()}
+let secs=300,intv=null;function showTimer(){timer.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0')}
+function setTimer(m){pauseTimer();secs=m*60;showTimer();clickS()}
+function startTimer(){if(intv)return;clickS();intv=setInterval(()=>{secs--;showTimer();if(secs<=0){pauseTimer();timerS();alert('⏰ تموم شد! آفرین، یه استراحت کوچولو بکن.')}},1000)}
+function pauseTimer(){clearInterval(intv);intv=null}
+function renderProgress(){let all=S.tasks.length+S.habits.length+(S.win?1:0),done=S.tasks.filter(t=>t.done).length+S.habits.filter(h=>h.done).length+(S.win&&S.winDone?1:0);bar.style.width=(all?done/all*100:0)+'%';progressText.textContent=all?done+' از '+all+' انجام شده. هر قدم کوچیک حسابه! 🎉':'هنوز چیزی ثبت نکردی؛ از خالی‌کردن مغز شروع کن.'}
+function render(){
+ soundBtn.textContent=S.sound?'🔊 صدا روشنه':'🔇 صدا خاموشه';
+ document.body.classList.toggle('low',S.low);low.checked=S.low;
+ document.querySelectorAll('[data-energy]').forEach(b=>b.classList.toggle('sel',b.dataset.energy===S.energy));
+ energyText.textContent=S.energy?'انرژی امروز: '+S.energy+(S.low?' — حالت کم‌انرژی فعاله 🌿':''):'';
+ dumpList.innerHTML=S.dump.map(d=>'<div class="item"><span>'+esc(d.text)+'</span></div>').join('')||'<p class="hint">فعلاً خالیه.</p>';
+ sortList.innerHTML=S.dump.map(d=>'<div class="item"><span><b>'+esc(d.text)+'</b><br>اگه بذارمش برای فردا چی می‌شه؟</span><button class="small good" onclick="sortDump('+d.id+',\'today\')">بد می‌شه ← امروز</button><button class="small alt" onclick="sortDump('+d.id+',\'tomorrow\')">هیچی ← فردا</button><button class="small bad" onclick="sortDump('+d.id+',\'delete\')">حذف</button></div>').join('')||'<p class="hint">موردی برای مرتب‌کردن نیست.</p>';
+ win.value=S.win;winStep.value=S.winStep;winBtn.textContent=S.winDone?'🏆 انجام شد! دوباره بزن تا برگرده':'✅ برنده‌ی امروز انجام شد';
+ boardsEl();habitsEl();reviewEl();weeklyEl();videosEl();renderProgress();showTimer();
+}
+function boardsEl(){document.getElementById('boards').innerHTML=Object.keys(boards).map(k=>'<div class="board"><h3>'+boards[k]+'</h3>'+(S.tasks.filter(t=>t.board===k).map(t=>'<div class="item '+(t.done?'done':'')+'"><input class="check" type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+t.id+')"><span>'+esc(t.text)+'</span><button class="small bad" onclick="delTask('+t.id+')">×</button></div>').join('')||'<p class="hint">خالیه</p>')+'</div>').join('')}
+function habitsEl(){habits.innerHTML=S.habits.map(h=>'<div class="item '+(h.done?'done':'')+'"><input class="check" type="checkbox" '+(h.done?'checked':'')+' onchange="toggleHabit('+h.id+')"><span>'+esc(h.text)+'</span><button class="small bad" onclick="delHabit('+h.id+')">×</button></div>').join('')||'<p class="hint">هنوز عادتی نداری.</p>';habitMsg.textContent=S.habits.length+' از ۳ عادت'}
+function reviewEl(){let items=[...(S.win?[['win','🏆 '+S.win]]:[]),...S.tasks.map(t=>[t.id,t.text])];review.innerHTML=items.map(([k,t])=>'<div class="item"><span>'+esc(t)+'</span><button class="small '+(S.review[k]==='tick'?'good':'alt')+'" onclick="setReview(\''+k+'\',\'tick\')">✅</button><button class="small '+(S.review[k]==='cross'?'bad':'alt')+'" onclick="setReview(\''+k+'\',\'cross\')">❌</button></div>').join('')||'<p class="hint">کاری برای مرور نیست.</p>';reviewNote.value=S.reviewNote}
+function weeklyEl(){weekly.innerHTML=weeklyItems.map((t,i)=>'<label class="item"><input class="check" type="checkbox" '+(S.weekly[i]?'checked':'')+' onchange="S.weekly['+i+']=this.checked;save();clickS()"><span>'+t+'</span></label>').join('')}
+function videosEl(){document.getElementById('videos').innerHTML=videos.map((v,i)=>'<div class="item '+(S.watched[i]?'done':'')+'"><input class="check" type="checkbox" '+(S.watched[i]?'checked':'')+' onchange="S.watched['+i+']=this.checked;save();this.checked?doneS():clickS();render()"><span>'+(i+1)+'. <a target="_blank" rel="noopener" href="'+v[1]+'">'+esc(v[0])+'</a>'+v[2]+'</span></div>').join('')}
+render();
+</script>
+</body>
+</html>
