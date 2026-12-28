@@ -28,7 +28,7 @@ input[type=color]{width:64px;height:46px;padding:4px}input[type=range]{padding:0
 body.low .extra{opacity:.4}#lowMsg,#guardMsg{display:none;background:#d1fae5;border-radius:14px;padding:10px}body.low #lowMsg{display:block}#guardMsg{background:#fef3c7;color:#92400e;text-align:center;font-weight:700}
 .sortGrid{display:grid;grid-template-columns:1fr 1fr;gap:4px;flex:0 0 auto}.sortGrid button{width:40px;height:40px;padding:0;margin:0;font-size:19px;border-radius:12px}
 .iconBtn{width:40px;height:40px;padding:0;font-size:19px;border-radius:12px;flex:0 0 auto}
-.vent{opacity:.85;border-inline-start:4px solid #f59e0b}.savedWin{background:#ecfdf5;border:2px solid #10b981;border-radius:16px;padding:10px 14px;margin:7px 0}
+.savedWin{background:#ecfdf5;border:2px solid #10b981;border-radius:16px;padding:10px 14px;margin:7px 0}
 .cyl{height:38px;border-radius:999px;background:#00000022;overflow:hidden;box-shadow:inset 0 4px 10px #0005,inset 0 -4px 8px #fff5;position:relative}
 .cyl i{display:block;height:100%;border-radius:999px;transition:width .6s;background-image:linear-gradient(180deg,#ffffffcc,#ffffff22 45%,#00000033);box-shadow:inset 0 3px 6px #fff9}
 .cyl span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;color:#fff;text-shadow:0 1px 4px #000}
@@ -69,7 +69,7 @@ body.low main .card{display:none}body.low main .hero,body.low main #energyCard,b
 <section class="card" id="dumpCard"><h2>🧠 خالی‌کردن مغز و بردهای امروز 🏆</h2>
 <div class="timer" id="timer">05:00</div><div style="text-align:center"><button class="good" onclick="startTimer()">▶ ۵ دقیقه</button><button class="alt" onclick="pauseTimer()">⏸</button><button class="alt" onclick="resetTimer()">↺</button></div>
 <div class="row"><input id="dumpInput" placeholder="یه فکر، کار، نگرانی…" onkeydown="if(event.key==='Enter')addDump()"><button onclick="addDump()">➕</button><button class="alt" onclick="voiceNote()">🎙️</button></div>
-<div id="sortList"></div><h3>💭 درد و دل</h3><div id="ventList"></div>
+<div id="sortList"></div>
 <h3>⭐ بردهای امروز (<span id="winCount"></span>/۵)</h3><div id="winsList"></div>
 <div class="row"><input id="reward" placeholder="🎁 جایزه‌ی بردها" oninput="S.reward=this.value;save()"></div></section>
 <section class="card extra" id="sprintCard"><h2>🏃‍♀️ اسپرینت‌ها</h2>
@@ -118,14 +118,14 @@ function saveMood(){if(!$('moodSel').value)return;S.moodLog[today()]={mood:$('mo
 function addDump(){let v=$('dumpInput').value.trim();if(!v)return;S.dump.push({id:Date.now(),text:v,type:'task'});$('dumpInput').value='';save();clickS();render()}
 function sortDump(id,board){let i=S.dump.findIndex(x=>x.id===id);if(i<0)return;let d=S.dump.splice(i,1)[0];S.tasks.push({id:Date.now(),text:d.text,board,done:false,date:today()});save();doneS();render()}
 function starDump(id){if(S.wins.length>=5){alert('⭐ سقف ۵ برد امروز پره!');return}let i=S.dump.findIndex(x=>x.id===id);if(i<0)return;let d=S.dump.splice(i,1)[0];S.wins.push({id:Date.now(),text:d.text,step:'',done:false});save();goldS();render()}
-function ventDump(id){let d=S.dump.find(x=>x.id===id);if(d)d.type='vent';save();clickS();render()}
+
 function dismissDump(id,ev){animateDel(ev,()=>{S.dump=S.dump.filter(x=>x.id!==id);save();clickS();render()})}
 function toggleWin(id){let w=S.wins.find(x=>x.id===id);w.done=!w.done;award(w.done?50:-50);save();w.done?doneS():clickS();render();if(w.done){celebrate();if(S.reward)alert('🎁 '+S.reward)}}
 function delWin(id,ev){animateDel(ev,()=>{S.wins=S.wins.filter(x=>x.id!==id);save();render()})}
 function setWinStep(id,v){let w=S.wins.find(x=>x.id===id);w.step=v;save()}
 function addTask(){let v=$('taskInput').value.trim();if(!v)return;S.tasks.push({id:Date.now(),text:v,board:$('taskBoard').value,done:false,date:today()});$('taskInput').value='';save();clickS();render()}
 function award(pts){let before=Math.floor(S.points/100);S.points=Math.max(0,S.points+pts);if(pts>0){toast();S.totalDone++;let t=today(),st=S.streak;if(st.last!==t){let gap=st.last?Math.round((new Date(t)-new Date(st.last))/864e5):99;if(gap===1)st.count++;else if(gap===2&&st.forgiven!==t.slice(0,7)){st.count++;st.forgiven=t.slice(0,7)}else st.count=1;st.last=t}if(Math.floor(S.points/100)>before)setTimeout(()=>{celebrate();alert('🎉 لول '+(Math.floor(S.points/100)+1))},300)}}
-function toggleTask(id){let t=S.tasks.find(x=>x.id===id);t.done=!t.done;award(t.done?10:-10);save();t.done?doneS():clickS();render();if(t.done&&S.tasks.length&&S.tasks.every(x=>x.done))celebrate()}
+function moveTask(id,b){let t=S.tasks.find(x=>x.id===id);if(!t||!boards[b])return;t.board=b;save();clickS();render()}function moveBtns(t,k){return Object.keys(boards).filter(b=>b!==k).map(b=>'<button class="small alt" title="انتقال به '+boards[b]+'" aria-label="انتقال به '+boards[b]+'" onclick="moveTask('+t.id+',\''+b+'\')">'+boardIcons[b][0]+'</button>').join('')}function toggleTask(id){let t=S.tasks.find(x=>x.id===id);t.done=!t.done;award(t.done?10:-10);save();t.done?doneS():clickS();render();if(t.done&&S.tasks.length&&S.tasks.every(x=>x.done))celebrate()}
 function delTask(id,ev){animateDel(ev,()=>{S.tasks=S.tasks.filter(x=>x.id!==id);save();render()})}
 function addHabit(){let v=$('habitInput').value.trim();if(!v)return;if(S.habits.length>=3){$('habitMsg').textContent='⛔ ۳/۳';return}S.habits.push({id:Date.now(),text:v,done:false});$('habitInput').value='';save();clickS();render()}
 function toggleHabit(id){let h=S.habits.find(x=>x.id===id);h.done=!h.done;award(h.done?5:-5);save();h.done?doneS():clickS();render()}
@@ -166,7 +166,7 @@ $('weekBar').style.width=rangePct(weekKeys)+'%';$('monthBar').style.width=rangeP
 $('stats').innerHTML='<b>⭐ '+S.points+'</b><b>🎮 لول '+(Math.floor(S.points/100)+1)+'</b><b>🔥 '+S.streak.count+' روز</b><b>✅ '+S.totalDone+'</b>';
 let badges=[[S.streak.count>=7,'🏅 زنجیره‌ی ۷ روزه'],[S.totalDone>=100,'💯 صد کار'],[S.points>=500,'⭐ ۵۰۰ امتیاز'],[S.wins.some(w=>w.done),'🏆 برد امروز']];
 $('badges').innerHTML=badges.map(b=>'<span class="badge '+(b[0]?'':'off')+'">'+b[1]+'</span>').join('')}
-function renderBoards(){let q=($('search').value||'').trim();$('boardsBox').innerHTML=Object.keys(boards).map(k=>'<div class="board"><h3>'+boards[k]+'</h3>'+(S.tasks.filter(t=>t.board===k&&(!q||t.text.includes(q))).map(t=>'<div class="item '+(t.done?'done':'')+'"><input class="check" type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+t.id+')"><span>'+esc(t.text)+(!t.done&&t.date&&t.date<today()?' <span class="overdue">⏳ عقب‌مانده</span>':'')+'</span><button class="small bad" onclick="delTask('+t.id+',event)">×</button></div>').join('')||'<p>—</p>')+'</div>').join('');
+function renderBoards(){let q=($('search').value||'').trim();$('boardsBox').innerHTML=Object.keys(boards).map(k=>'<div class="board"><h3>'+boards[k]+'</h3>'+(S.tasks.filter(t=>t.board===k&&(!q||t.text.includes(q))).map(t=>'<div class="item '+(t.done?'done':'')+'"><input class="check" type="checkbox" '+(t.done?'checked':'')+' onchange="toggleTask('+t.id+')"><span>'+esc(t.text)+(!t.done&&t.date&&t.date<today()?' <span class="overdue">⏳ عقب‌مانده</span>':'')+'</span>'+moveBtns(t,k)+'<button class="small bad" onclick="delTask('+t.id+',event)">×</button></div>').join('')||'<p>—</p>')+'</div>').join('');
 $('focusTask').innerHTML=S.tasks.filter(t=>!t.done).map(t=>'<option>'+esc(t.text)+'</option>').join('')||'<option>—</option>';
 $('lightTasks').innerHTML=S.tasks.filter(t=>!t.done).slice(0,3).map(t=>'<div class="item"><input class="check" type="checkbox" onchange="toggleTask('+t.id+')"><span>'+esc(t.text)+'</span></div>').join('')||'<p>🌿</p>'}
 function renderProjects(){$('projects').innerHTML=S.projects.map(p=>'<div class="item" style="display:block"><div class="row"><b style="flex:1">'+esc(p.name)+'</b><button class="small bad" onclick="delProject(\''+p.id+'\',event)">×</button></div><div class="cyl"><i id="cyl'+p.id+'" style="width:'+p.pct+'%;background-color:'+p.color+'"></i><span id="cylLab'+p.id+'">'+p.pct+'٪</span></div><input id="projRng'+p.id+'" type="range" min="0" max="100" value="'+p.pct+'" oninput="updateProject(\''+p.id+'\',this.value)"></div>').join('')||'<p>—</p>'}
@@ -187,9 +187,9 @@ $('quote').textContent=quotes[Math.floor(Date.now()/864e5)%quotes.length];$('tod
 document.body.classList.toggle('low',S.low);$('low').checked=S.low;
 document.querySelectorAll('[data-energy]').forEach(b=>b.classList.toggle('sel',b.dataset.energy===S.energy));
 $('energyText').textContent=S.energy||'';
-let taskDump=S.dump.filter(d=>d.type!=='vent'),vent=S.dump.filter(d=>d.type==='vent');
-$('sortList').innerHTML=taskDump.map(d=>'<div class="item"><span><b>'+esc(d.text)+'</b></span><div class="sortGrid">'+Object.keys(boards).map(k=>'<button title="'+boardIcons[k][1]+'" aria-label="'+boardIcons[k][1]+'" onclick="sortDump('+d.id+',\''+k+'\')">'+boardIcons[k][0]+'</button>').join('')+'</div><button class="iconBtn" title="برد امروز" aria-label="برد امروز" onclick="starDump('+d.id+')">⭐</button><button class="iconBtn bad" title="درد و دل" aria-label="درد و دل" onclick="ventDump('+d.id+')">✕</button></div>').join('');
-$('ventList').innerHTML=vent.map(d=>'<div class="item vent"><span>💭 '+esc(d.text)+'</span><button class="small bad" onclick="dismissDump('+d.id+',event)">✕</button></div>').join('')||'<p>—</p>';
+let taskDump=S.dump.filter(d=>d.type!=='vent');
+$('sortList').innerHTML=taskDump.map(d=>'<div class="item"><span><b>'+esc(d.text)+'</b></span><div class="sortGrid">'+Object.keys(boards).map(k=>'<button title="'+boardIcons[k][1]+'" aria-label="'+boardIcons[k][1]+'" onclick="sortDump('+d.id+',\''+k+'\')">'+boardIcons[k][0]+'</button>').join('')+'</div><button class="iconBtn" title="برد امروز" aria-label="برد امروز" onclick="starDump('+d.id+')">⭐</button><button class="iconBtn bad" title="حذف" aria-label="حذف" onclick="dismissDump('+d.id+',event)">✕</button></div>').join('');
+
 $('winCount').textContent=S.wins.length;
 $('winsList').innerHTML=S.wins.map(w=>'<div class="savedWin"><div class="item '+(w.done?'done':'')+'" style="box-shadow:none;margin:0;padding:0;background:transparent"><input class="check" type="checkbox" '+(w.done?'checked':'')+' onchange="toggleWin('+w.id+')"><span><span class="goldStar">⭐</span> <b>'+esc(w.text)+'</b></span><button class="small bad" onclick="delWin('+w.id+',event)">×</button></div><input placeholder="👣 قدم اول" value="'+esc(w.step||'')+'" onchange="setWinStep('+w.id+',this.value)"></div>').join('')||'<p>—</p>';
 if(document.activeElement!==$('reward'))$('reward').value=S.reward||'';
